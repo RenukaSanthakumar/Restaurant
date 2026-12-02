@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Favorites</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="header">Royal Spice Hotel - Favorites</div>
+
+<div class="top-bar">
+    <span onclick="toggleSidebar()">☰</span>
+    <span id="themeIcon" onclick="toggleTheme()">🌙</span>
+</div>
+
+<div class="sidebar" id="sidebar">
+    <span class="close-btn" onclick="toggleSidebar()">✖</span>
+    <ul>
+        <li><a href="index.html">🏠 Home</a></li>
+        <li><a href="dashboard.html">📊 Dashboard</a></li>
+        <li><a href="location.html">📍 Location</a></li>
+        <li><a href="favorites.html">⭐ Favorites</a></li>
+        <li><a href="settings.html">⚙ Settings</a></li>
+        <li><a href="contact.html">📞 Contact</a></li>
+    </ul>
+</div>
+
+<div style="padding:20px;" id="favList"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+    const favs = JSON.parse(localStorage.getItem("favorites")) || [];
+    const container = document.getElementById("favList");
+
+    if(favs.length === 0){
+        container.innerHTML = "<h3>No favorites added yet.</h3>";
+    } else {
+        container.innerHTML = favs.map(f =>
+            `<h3>❤️ ${f.name}</h3>`
+        ).join("");
+    }
+});
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>

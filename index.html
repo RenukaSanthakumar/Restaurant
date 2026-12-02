@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Royal Spice Hotel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="header">
+    Royal Spice Hotel
+
+    <div class="hotel-rating">
+        Overall Rating: <span id="hotelRatingDisplay">0.0</span>
+        <div class="stars">
+            <span onclick="rateHotel(1)">★</span>
+            <span onclick="rateHotel(2)">★</span>
+            <span onclick="rateHotel(3)">★</span>
+            <span onclick="rateHotel(4)">★</span>
+            <span onclick="rateHotel(5)">★</span>
+        </div>
+    </div>
+</div>
+
+<div class="filter-buttons">
+    <button onclick="filterMenu('all')" class="active">All</button>
+    <button onclick="filterMenu('veg')">Veg</button>
+    <button onclick="filterMenu('nonveg')">Non-Veg</button>
+    <button onclick="filterMenu('dessert')">Desserts</button>
+</div>
+
+<div class="top-bar">
+    <span onclick="toggleSidebar()">☰</span>
+    <span id="themeIcon" onclick="toggleTheme()">🌙</span>
+</div>
+
+<div class="sidebar" id="sidebar">
+    <span class="close-btn" onclick="toggleSidebar()">✖</span>
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="location.html">Location</a></li>
+        <li><a href="favorites.html">Favorites</a></li>
+        <li><a href="settings.html">Settings</a></li>
+        <li><a href="contact.html">Contact</a></li>
+    </ul>
+</div>
+
+<div class="menu-container" id="menu"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

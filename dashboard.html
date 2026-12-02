@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="header">Royal Spice Hotel - Dashboard</div>
+
+<div class="top-bar">
+    <span onclick="toggleSidebar()">☰</span>
+    <span id="themeIcon" onclick="toggleTheme()">🌙</span>
+</div>
+
+<div class="sidebar" id="sidebar">
+    <span class="close-btn" onclick="toggleSidebar()">✖</span>
+    <ul>
+        <li><a href="index.html">🏠 Home</a></li>
+        <li><a href="dashboard.html">📊 Dashboard</a></li>
+        <li><a href="location.html">📍 Location</a></li>
+        <li><a href="favorites.html">⭐ Favorites</a></li>
+        <li><a href="settings.html">⚙ Settings</a></li>
+        <li><a href="contact.html">📞 Contact</a></li>
+    </ul>
+</div>
+
+<div style="padding:20px;">
+    <h2>Total Favorite Items: <span id="favCount"></span></h2>
+    <h2>Average Hotel Rating: <span id="hotelAvg"></span></h2>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const favs = JSON.parse(localStorage.getItem("favorites")) || [];
+    document.getElementById("favCount").innerText = favs.length;
+
+    const rating = JSON.parse(localStorage.getItem("hotelRating")) || 0;
+    const avg = rating === 0 ? "No ratings" : parseFloat(rating).toFixed(1)+" ⭐";
+    document.getElementById("hotelAvg").innerText = avg;
+});
+</script>
+
+<script src="script.js"></script>
+</body>
+</html>
