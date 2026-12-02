@@ -1,4 +1,5 @@
 let currentCategory = "all";
+let currentSearch = "";
 
 /* ===== THEME ===== */
 function toggleTheme() {
@@ -12,8 +13,8 @@ function toggleTheme() {
 function updateThemeIcon() {
     const icon = document.getElementById("themeIcon");
     if (!icon) return;
-    icon.style.color =
-        document.body.classList.contains("dark") ? "white" : "black";
+    icon.textContent = document.body.classList.contains("dark") ? "☀" : "☾";
+    icon.setAttribute("aria-label", document.body.classList.contains("dark") ? "Switch to light mode" : "Switch to dark mode");
 }
 
 if (localStorage.getItem("theme") === "dark") {
@@ -29,7 +30,11 @@ window.onload = function() {
 
 /* ===== SIDEBAR ===== */
 function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("active");
+    const nav = document.getElementById("sidebar");
+    const toggle = document.querySelector(".nav-toggle");
+    if (!nav) return;
+    nav.classList.toggle("active");
+    if (toggle) toggle.setAttribute("aria-expanded", nav.classList.contains("active"));
 }
 
 /* ===== HOTEL RATING ===== */
@@ -45,7 +50,7 @@ function displayHotelRating() {
     if (!display) return;
 
     if (!rating) {
-        display.textContent = "0.0";
+        display.textContent = "Rate your experience";
         updateHotelStars(0);
         return;
     }
@@ -56,7 +61,7 @@ function displayHotelRating() {
 }
 
 function updateHotelStars(rating) {
-    const stars = document.querySelectorAll(".header .stars span");
+    const stars = document.querySelectorAll("#hotelStars span");
     stars.forEach((star, index) => {
         if (index < rating) {
             star.classList.add("active");
@@ -136,30 +141,23 @@ function renderMenu(category = "all") {
     const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 
     let filtered = category === "all" ? menuItems : menuItems.filter(item => item.category === category);
+    if (currentSearch) filtered = filtered.filter(item => item.name.toLowerCase().includes(currentSearch) || item.category.includes(currentSearch));
 
     container.innerHTML = filtered.map(item => {
         const avg = ratings[item.id] || 0;
         const isFav = favorites.some(f => f.id === item.id);
 
         return `
-        <div class="menu-item">
-            <img src="images/${item.image}" class="menu-img" alt="${item.name}">
-            <h3>${item.name}</h3>
-            <p>₹${item.price}</p>
-            <p>Rating: ${avg === 0 ? "No rating" : avg.toFixed(1)}</p>
-            <div class="stars">
-                ${[1,2,3,4,5].map(star => `
-                    <span class="${star <= avg ? 'active' : ''}"
-                    onclick="rateItem(${item.id}, ${star})">★</span>
-                `).join("")}
-           </div>
-           <div class="favorite-btn"
-                onclick="toggleFavorite(${item.id}, '${item.name}')">
-                ${isFav ? "❤️ Remove Favorite" : "🤍 Add to Favorites"}
-            </div>
-        </div>`;
+        <article class="menu-item">
+            <img src="images/${item.image}" class="menu-img" alt="${item.name}" loading="lazy">
+            <div class="menu-info"><h3>${item.name}</h3>
+            <p class="menu-description">${item.category === "dessert" ? "A sweet little finish, made to brighten your day." : item.category === "veg" ? "A comforting kitchen favorite, freshly prepared." : "A rich, satisfying favorite from our kitchen."}</p>
+            <div class="menu-bottom"><span class="menu-price">₹${item.price}</span><div class="menu-actions"><div class="stars" aria-label="${avg ? `Your rating: ${avg} out of 5` : "Rate this dish"}">
+                ${[1,2,3,4,5].map(star => `<span role="button" tabindex="0" aria-label="Rate ${star} out of 5" class="${star <= avg ? 'active' : ''}" onclick="rateItem(${item.id}, ${star})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rateItem(${item.id},${star})}">★</span>`).join("")}
+            </div><button class="favorite-btn" aria-label="${isFav ? "Remove from favorites" : "Add to favorites"}" aria-pressed="${isFav}" onclick="toggleFavorite(${item.id})">${isFav ? "♥" : "♡"}</button></div></div></div>
+        </article>`;
 
-    }).join("");
+    }).join("") || `<p class="empty-state">No dishes found. Try another search or category.</p>`;
 
     updateFilterButtons(); // Highlight selected category button
 }
@@ -171,11 +169,11 @@ function rateItem(id, value){
     renderMenu(currentCategory);
 }
 
-function toggleFavorite(id,name){
+function toggleFavorite(id){
     let favs = JSON.parse(localStorage.getItem("favorites"))||[];
     const index = favs.findIndex(f=>f.id===id);
     if(index>-1) favs.splice(index,1);
-    else favs.push({id,name});
+    else { const item = menuItems.find(dish => dish.id === id); if (item) favs.push({id:item.id,name:item.name}); }
     localStorage.setItem("favorites",JSON.stringify(favs));
     renderMenu(currentCategory);
 }
@@ -183,6 +181,20 @@ function toggleFavorite(id,name){
 function filterMenu(category){
     currentCategory=category;
     renderMenu(category);
+}
+
+function searchMenu(value) {
+    currentSearch = value.trim().toLowerCase();
+    renderMenu(currentCategory);
+}
+
+function renderFavorites() {
+    const container = document.getElementById("favList");
+    if (!container) return;
+    const ids = (JSON.parse(localStorage.getItem("favorites")) || []).map(item => item.id);
+    const items = menuItems.filter(item => ids.includes(item.id));
+    if (!items.length) { container.innerHTML = `<div class="empty-state"><h2>No favorites yet</h2><p>Save a dish from the menu and it will be waiting here.</p><a class="button button-dark" href="index.html#menu-section">Explore the menu ↗</a></div>`; return; }
+    container.innerHTML = items.map(item => `<article class="menu-item"><img class="menu-img" src="images/${item.image}" alt="${item.name}" loading="lazy"><div class="menu-info"><h3>${item.name}</h3><div class="menu-bottom"><span class="menu-price">₹${item.price}</span><button class="favorite-btn" onclick="toggleFavorite(${item.id});renderFavorites()" aria-label="Remove ${item.name} from favorites">♥ Remove</button></div></div></article>`).join("");
 }
 
 function updateFilterButtons(){
@@ -197,4 +209,5 @@ function updateFilterButtons(){
 document.addEventListener("DOMContentLoaded", function() {
     displayHotelRating();
     renderMenu();
+    renderFavorites();
 });
